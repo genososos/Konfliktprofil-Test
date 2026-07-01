@@ -1,0 +1,863 @@
+<!DOCTYPE html>
+<html lang="de">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, maximum-scale=1, viewport-fit=cover">
+<title>Mein Konfliktprofil</title>
+<style>
+  :root{
+    --bg: #f7f3ea;
+    --surface: #ffffff;
+    --surface-soft: #fbf8f2;
+    --text: #2d3436;
+    --text-soft: #6b7178;
+    --primary: #2d5a6b;
+    --primary-dark: #1f4350;
+    --accent: #c8853a;
+    --accent-light: #e8b876;
+    --border: #e5dcc9;
+    --radius-lg: 18px;
+    --radius-md: 12px;
+    --radius-sm: 8px;
+    --shadow: 0 8px 24px rgba(45, 52, 54, 0.08);
+    --c-a: #c8853a;
+    --c-b: #8a95a6;
+    --c-c: #6f9075;
+    --c-d: #2d5a6b;
+  }
+
+  *{ box-sizing: border-box; }
+  html, body{ height: 100%; }
+  body{
+    margin: 0;
+    font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, "Helvetica Neue", Arial, sans-serif;
+    background: linear-gradient(180deg, #f7f3ea 0%, #f2ece0 100%);
+    color: var(--text);
+    -webkit-font-smoothing: antialiased;
+    min-height: 100vh;
+  }
+
+  #app{
+    max-width: 720px;
+    margin: 0 auto;
+    padding: 20px 18px 60px;
+    min-height: 100vh;
+    display: flex;
+    flex-direction: column;
+  }
+
+  .topbar{
+    display: flex;
+    align-items: baseline;
+    justify-content: space-between;
+    margin-bottom: 22px;
+  }
+  .topbar h1{
+    font-size: 1.15rem;
+    font-weight: 700;
+    margin: 0;
+    color: var(--primary-dark);
+    letter-spacing: 0.01em;
+  }
+  .topbar .eyebrow{
+    display: block;
+    font-size: 0.68rem;
+    text-transform: uppercase;
+    letter-spacing: 0.12em;
+    color: var(--accent);
+    font-weight: 700;
+    margin-bottom: 3px;
+  }
+
+  .screen{ display: none; flex: 1; flex-direction: column; }
+  .screen.active{ display: flex; }
+
+  .card{
+    background: var(--surface);
+    border-radius: var(--radius-lg);
+    box-shadow: var(--shadow);
+    padding: 28px 24px;
+    border: 1px solid var(--border);
+  }
+
+  /* ---------- Intro ---------- */
+  #screen-intro .card p{
+    line-height: 1.6;
+    color: var(--text-soft);
+    font-size: 0.97rem;
+  }
+  #screen-intro .card p strong{ color: var(--text); }
+  .intro-badges{
+    display: flex;
+    gap: 10px;
+    margin: 18px 0 22px;
+    flex-wrap: wrap;
+  }
+  .badge{
+    background: var(--surface-soft);
+    border: 1px solid var(--border);
+    border-radius: 999px;
+    padding: 6px 13px;
+    font-size: 0.78rem;
+    color: var(--primary-dark);
+    font-weight: 600;
+  }
+  .style-legend{
+    display: grid;
+    grid-template-columns: 1fr 1fr;
+    gap: 10px;
+    margin: 18px 0 4px;
+  }
+  .style-legend .item{
+    display: flex;
+    align-items: center;
+    gap: 8px;
+    font-size: 0.85rem;
+    color: var(--text-soft);
+  }
+  .dot{ width: 11px; height: 11px; border-radius: 50%; flex-shrink: 0; }
+
+  /* ---------- Buttons ---------- */
+  .btn{
+    appearance: none;
+    border: none;
+    border-radius: var(--radius-md);
+    padding: 15px 22px;
+    font-size: 1rem;
+    font-weight: 700;
+    cursor: pointer;
+    font-family: inherit;
+    transition: transform 0.12s ease, box-shadow 0.12s ease, opacity 0.12s ease;
+  }
+  .btn:active{ transform: scale(0.97); }
+  .btn-primary{
+    background: var(--accent);
+    color: #fff;
+    box-shadow: 0 4px 14px rgba(200, 133, 58, 0.35);
+    width: 100%;
+  }
+  .btn-primary:hover{ background: #b8752f; }
+  .btn-ghost{
+    background: transparent;
+    color: var(--text-soft);
+    border: 1px solid var(--border);
+  }
+  .btn-ghost:hover{ background: var(--surface-soft); }
+
+  /* ---------- Test screen ---------- */
+  .progress-wrap{
+    margin-bottom: 22px;
+  }
+  .progress-track{
+    height: 7px;
+    border-radius: 999px;
+    background: var(--border);
+    overflow: hidden;
+  }
+  .progress-fill{
+    height: 100%;
+    background: linear-gradient(90deg, var(--accent), var(--accent-light));
+    border-radius: 999px;
+    transition: width 0.35s ease;
+  }
+  .progress-label{
+    display: flex;
+    justify-content: space-between;
+    font-size: 0.78rem;
+    color: var(--text-soft);
+    margin-top: 7px;
+    font-weight: 600;
+  }
+
+  .question-card{
+    flex: 1;
+    display: flex;
+    flex-direction: column;
+    justify-content: center;
+    min-height: 260px;
+  }
+  .question-number{
+    font-size: 0.72rem;
+    text-transform: uppercase;
+    letter-spacing: 0.1em;
+    color: var(--accent);
+    font-weight: 700;
+    margin-bottom: 10px;
+  }
+  .question-text{
+    font-size: 1.35rem;
+    line-height: 1.45;
+    font-weight: 600;
+    color: var(--text);
+    margin: 0 0 30px;
+  }
+
+  .answer-row{
+    display: grid;
+    grid-template-columns: 1fr 1fr;
+    gap: 12px;
+  }
+  .answer-btn{
+    appearance: none;
+    border: 2px solid var(--border);
+    background: var(--surface-soft);
+    border-radius: var(--radius-md);
+    padding: 22px 10px;
+    font-size: 1.02rem;
+    font-weight: 700;
+    color: var(--text);
+    cursor: pointer;
+    transition: all 0.15s ease;
+    font-family: inherit;
+  }
+  .answer-btn:hover{ border-color: var(--accent-light); }
+  .answer-btn.selected-ja{
+    background: var(--primary);
+    border-color: var(--primary);
+    color: #fff;
+  }
+  .answer-btn.selected-nein{
+    background: var(--text-soft);
+    border-color: var(--text-soft);
+    color: #fff;
+  }
+
+  .test-footer{
+    display: flex;
+    justify-content: space-between;
+    align-items: center;
+    margin-top: 26px;
+  }
+  .link-btn{
+    background: none;
+    border: none;
+    color: var(--text-soft);
+    font-size: 0.85rem;
+    font-weight: 600;
+    cursor: pointer;
+    padding: 8px 4px;
+    font-family: inherit;
+  }
+  .link-btn:hover{ color: var(--primary); }
+  .link-btn:disabled{ opacity: 0.35; cursor: default; }
+
+  /* ---------- Results ---------- */
+  .result-header{ text-align: center; margin-bottom: 20px; }
+  .result-header h2{
+    margin: 0 0 6px;
+    font-size: 1.3rem;
+    color: var(--primary-dark);
+  }
+  .result-header p{
+    margin: 0;
+    color: var(--text-soft);
+    font-size: 0.9rem;
+  }
+
+  .tabs{
+    display: flex;
+    background: var(--surface-soft);
+    border: 1px solid var(--border);
+    border-radius: 999px;
+    padding: 4px;
+    margin-bottom: 20px;
+  }
+  .tab-btn{
+    flex: 1;
+    border: none;
+    background: transparent;
+    padding: 10px 8px;
+    border-radius: 999px;
+    font-size: 0.85rem;
+    font-weight: 700;
+    color: var(--text-soft);
+    cursor: pointer;
+    font-family: inherit;
+    transition: all 0.15s ease;
+  }
+  .tab-btn.active{
+    background: var(--primary);
+    color: #fff;
+    box-shadow: 0 2px 8px rgba(45, 90, 107, 0.3);
+  }
+
+  .view{ display: none; }
+  .view.active{ display: block; }
+
+  /* Bar chart */
+  .bar-chart-scale{
+    display: grid;
+    grid-template-columns: 130px 1fr;
+    font-size: 0.68rem;
+    color: var(--text-soft);
+    margin-bottom: 6px;
+  }
+  .bar-chart-scale .ticks{
+    display: flex;
+    justify-content: space-between;
+  }
+  .bar-row{
+    display: grid;
+    grid-template-columns: 130px 1fr;
+    align-items: center;
+    gap: 10px;
+    margin-bottom: 16px;
+  }
+  .bar-row .label{
+    font-size: 0.85rem;
+    font-weight: 700;
+    color: var(--text);
+    text-align: right;
+  }
+  .bar-row .label small{
+    display: block;
+    font-weight: 500;
+    color: var(--text-soft);
+    font-size: 0.7rem;
+  }
+  .bar-track{
+    position: relative;
+    height: 26px;
+    background: var(--surface-soft);
+    border: 1px solid var(--border);
+    border-radius: 6px;
+    overflow: hidden;
+  }
+  .bar-fill{
+    height: 100%;
+    border-radius: 5px;
+    transition: width 0.6s cubic-bezier(0.22, 1, 0.36, 1);
+    display: flex;
+    align-items: center;
+    justify-content: flex-end;
+    padding-right: 8px;
+  }
+  .bar-fill span{
+    color: #fff;
+    font-size: 0.72rem;
+    font-weight: 700;
+  }
+  .bar-grid{
+    position: absolute;
+    inset: 0;
+    display: flex;
+    justify-content: space-between;
+    pointer-events: none;
+  }
+  .bar-grid i{
+    width: 1px;
+    background: rgba(0,0,0,0.05);
+  }
+
+  .radar-wrap{ display: flex; justify-content: center; margin-bottom: 6px; }
+
+  .explanations{ margin-top: 26px; display: grid; gap: 12px; }
+  .explanation-item{
+    border: 1px solid var(--border);
+    border-radius: var(--radius-md);
+    padding: 14px 16px;
+    background: var(--surface-soft);
+    border-left: 5px solid var(--c-a);
+  }
+  .explanation-item h3{
+    margin: 0 0 5px;
+    font-size: 0.95rem;
+    display: flex;
+    align-items: center;
+    gap: 8px;
+    color: var(--text);
+  }
+  .explanation-item .pct{
+    margin-left: auto;
+    font-weight: 800;
+    color: var(--text-soft);
+    font-size: 0.85rem;
+  }
+  .explanation-item p{
+    margin: 0;
+    font-size: 0.85rem;
+    line-height: 1.5;
+    color: var(--text-soft);
+  }
+  .explanation-item.top{
+    background: #fbf3e8;
+    border-color: var(--accent-light);
+  }
+
+  .result-actions{
+    display: flex;
+    gap: 10px;
+    margin-top: 26px;
+  }
+  .result-actions .btn{ flex: 1; }
+
+  footer.hint{
+    text-align: center;
+    color: var(--text-soft);
+    font-size: 0.72rem;
+    margin-top: 30px;
+    line-height: 1.5;
+  }
+
+  @media (max-width: 420px){
+    .question-text{ font-size: 1.15rem; }
+    .card{ padding: 22px 18px; }
+    .bar-row, .bar-chart-scale{ grid-template-columns: 96px 1fr; }
+    .bar-row .label{ font-size: 0.78rem; }
+  }
+</style>
+</head>
+<body>
+<div id="app">
+
+  <div class="topbar">
+    <div>
+      <span class="eyebrow">Coaching-Tool</span>
+      <h1>Mein Konfliktprofil</h1>
+    </div>
+  </div>
+
+  <!-- ===== INTRO ===== -->
+  <section id="screen-intro" class="screen active">
+    <div class="card">
+      <p><strong>Dieser Test hilft dir, deine bevorzugten Konfliktstile sichtbar zu machen.</strong> Du beantwortest 20 kurze Aussagen jeweils mit „eher ja&quot; oder „eher nein&quot;.</p>
+      <p>Antworte spontan, ohne lange nachzudenken — es gibt keine richtigen oder falschen Antworten.</p>
+
+      <div class="intro-badges">
+        <span class="badge">20 Fragen</span>
+        <span class="badge">ca. 4 Minuten</span>
+        <span class="badge">Ergebnis als Balken &amp; Radar</span>
+      </div>
+
+      <div class="style-legend">
+        <div class="item"><span class="dot" style="background:var(--c-a)"></span>Durchsetzung</div>
+        <div class="item"><span class="dot" style="background:var(--c-b)"></span>Rückzug</div>
+        <div class="item"><span class="dot" style="background:var(--c-c)"></span>Kompromiss</div>
+        <div class="item"><span class="dot" style="background:var(--c-d)"></span>Lösungsorientiert</div>
+      </div>
+    </div>
+
+    <div style="margin-top:22px;">
+      <button class="btn btn-primary" id="btn-start">Test starten</button>
+    </div>
+
+    <footer class="hint" id="resume-hint" style="display:none;">
+      Es liegt ein gespeicherter Testlauf vor.
+      <button class="link-btn" id="btn-resume" style="text-decoration:underline;">Fortsetzen</button>
+      ·
+      <button class="link-btn" id="btn-discard" style="text-decoration:underline;">Neu starten</button>
+    </footer>
+  </section>
+
+  <!-- ===== TEST ===== -->
+  <section id="screen-test" class="screen">
+    <div class="progress-wrap">
+      <div class="progress-track"><div class="progress-fill" id="progress-fill"></div></div>
+      <div class="progress-label">
+        <span id="progress-text">Frage 1/20</span>
+        <span id="progress-pct">5%</span>
+      </div>
+    </div>
+
+    <div class="card question-card">
+      <div class="question-number" id="q-number">Frage 1</div>
+      <p class="question-text" id="q-text">…</p>
+      <div class="answer-row">
+        <button class="answer-btn" id="btn-ja" data-val="ja">eher ja</button>
+        <button class="answer-btn" id="btn-nein" data-val="nein">eher nein</button>
+      </div>
+    </div>
+
+    <div class="test-footer">
+      <button class="link-btn" id="btn-back">← Zurück</button>
+      <button class="link-btn" id="btn-restart-inline">Test neu starten</button>
+    </div>
+  </section>
+
+  <!-- ===== RESULT ===== -->
+  <section id="screen-result" class="screen">
+    <div class="result-header">
+      <h2>Dein Konfliktprofil</h2>
+      <p>So verteilen sich deine Antworten auf die vier Konfliktstile.</p>
+    </div>
+
+    <div class="tabs">
+      <button class="tab-btn active" data-view="bars">Balken</button>
+      <button class="tab-btn" data-view="radar">Radar</button>
+    </div>
+
+    <div class="card">
+      <div class="view active" id="view-bars">
+        <div class="bar-chart-scale">
+          <span></span>
+          <span class="ticks">
+            <span>10</span><span>20</span><span>30</span><span>40</span><span>50</span>
+            <span>60</span><span>70</span><span>80</span><span>90</span><span>100%</span>
+          </span>
+        </div>
+        <div id="bars-container"></div>
+      </div>
+
+      <div class="view" id="view-radar">
+        <div class="radar-wrap">
+          <svg id="radar-svg" viewBox="0 0 320 320" width="100%" style="max-width:320px;"></svg>
+        </div>
+      </div>
+
+      <div class="explanations" id="explanations-container"></div>
+    </div>
+
+    <div class="result-actions">
+      <button class="btn btn-ghost" id="btn-retake">Test wiederholen</button>
+    </div>
+  </section>
+
+  <footer class="hint">Wings Systemisches Business Coaching · Testverfahren „Mein Konfliktprofil&quot; · nur für den eigenen coachingbezogenen Gebrauch</footer>
+</div>
+
+<script>
+(function(){
+  "use strict";
+
+  var STORAGE_KEY = "konfliktprofil_state_v1";
+
+  var QUESTIONS = [
+    { n: 1,  type: "A", text: "Es macht mir Spaß, meinem Ärger Luft zu machen." },
+    { n: 2,  type: "D", text: "Man muss viel über einen Menschen wissen, bevor man ihn beurteilen kann." },
+    { n: 3,  type: "B", text: "Gefühle zu äußern bringt einen nur in Schwierigkeiten." },
+    { n: 4,  type: "C", text: "Ich kann auch in harten Verhandlungssituationen Zugeständnisse machen." },
+    { n: 5,  type: "D", text: "Ich kann auch meinem Gegner eine gewisse Wut zugestehen." },
+    { n: 6,  type: "C", text: "Wer immer nur seinen eigenen Kopf durchsetzen will, ist weniger erfolgreich." },
+    { n: 7,  type: "B", text: "Ich habe oft Angst vor Auseinandersetzungen." },
+    { n: 8,  type: "B", text: "Wenn mich jemand verletzt hat, ziehe ich mich von der betreffenden Person für längere Zeit zurück." },
+    { n: 9,  type: "C", text: "„Der Spatz in der Hand ist besser als die Taube auf dem Dach.“" },
+    { n: 10, type: "D", text: "Ich bin davon überzeugt, dass Konflikte auch ihre positiven Seiten haben." },
+    { n: 11, type: "B", text: "In Auseinandersetzungen bin ich meist der Unterlegene." },
+    { n: 12, type: "A", text: "Die meisten Menschen sind nur durch eine „starke Hand“ zu führen, sonst entsteht Disziplinlosigkeit." },
+    { n: 13, type: "C", text: "Auseinandersetzungen, bei denen es auch persönlich wird, stimmen mich nachdenklich." },
+    { n: 14, type: "D", text: "Seinem Ärger Luft zu machen ist wie ein reinigendes Gewitter." },
+    { n: 15, type: "A", text: "Ich würde nur „hartgesottene Burschen“ zu einer Verhandlung schicken, keinen, der Zugeständnisse machen könnte." },
+    { n: 16, type: "A", text: "Ich bin mehr an Sachergebnissen als an Gefühlen interessiert." },
+    { n: 17, type: "D", text: "Wenn mich ein Freund geärgert hat, sage ich ihm das." },
+    { n: 18, type: "C", text: "Wenn es der Sache nützt, gebe ich auch in Gefühlsdingen nach." },
+    { n: 19, type: "B", text: "Auseinandersetzungen mit Vorgesetzten gehe ich lieber aus dem Weg." },
+    { n: 20, type: "A", text: "Der Satz „Der Stärkere gewinnt im Leben“ trifft größtenteils zu." }
+  ];
+
+  // PLATZHALTER-TEXTE — bitte bei Bedarf durch eigene Kurztexte ersetzen.
+  var STYLES = {
+    A: {
+      name: "Durchsetzung",
+      color: "var(--c-a)",
+      desc: "Du vertrittst deine Position klar und gehst Konflikte direkt an. Das schafft Klarheit und Tempo — in engem Zusammenspiel mit anderen Stilen hilft es, auch die Perspektive und Bedürfnisse des Gegenübers im Blick zu behalten."
+    },
+    B: {
+      name: "Rückzug",
+      color: "var(--c-b)",
+      desc: "Du gehst Auseinandersetzungen eher aus dem Weg und schützt damit kurzfristig die Beziehungsebene. Ungelöste Themen können dabei bestehen bleiben — ein bewusster, dosierter Rückzug kann trotzdem ein sinnvolles Werkzeug sein."
+    },
+    C: {
+      name: "Kompromiss",
+      color: "var(--c-c)",
+      desc: "Du suchst pragmatische Zwischenlösungen und bist bereit, Zugeständnisse zu machen. Das erhält Beziehungen und Handlungsfähigkeit — wichtig ist, dass der Kompromiss nicht zulasten zentraler eigener Anliegen geht."
+    },
+    D: {
+      name: "Lösungsorientiert",
+      color: "var(--c-d)",
+      desc: "Du siehst Konflikte auch als Chance und suchst nach Lösungen, die für alle Seiten tragfähig sind. Das erfordert Zeit und Offenheit — dafür entstehen oft nachhaltigere Ergebnisse als bei schnellen Kompromissen."
+    }
+  };
+
+  var STYLE_ORDER = ["A", "B", "C", "D"];
+
+  // ---------- State ----------
+  var state = { answers: {}, currentIndex: 0 };
+
+  function loadState(){
+    try{
+      var raw = localStorage.getItem(STORAGE_KEY);
+      if(raw){
+        var parsed = JSON.parse(raw);
+        if(parsed && typeof parsed === "object"){ return parsed; }
+      }
+    }catch(e){}
+    return null;
+  }
+
+  function saveState(){
+    try{ localStorage.setItem(STORAGE_KEY, JSON.stringify(state)); }catch(e){}
+  }
+
+  function clearState(){
+    try{ localStorage.removeItem(STORAGE_KEY); }catch(e){}
+    state = { answers: {}, currentIndex: 0 };
+  }
+
+  // ---------- Screens ----------
+  function showScreen(id){
+    var screens = document.querySelectorAll(".screen");
+    for(var i=0;i<screens.length;i++){ screens[i].classList.remove("active"); }
+    document.getElementById(id).classList.add("active");
+  }
+
+  // ---------- Intro ----------
+  var existing = loadState();
+  var resumeHint = document.getElementById("resume-hint");
+  if(existing && existing.currentIndex > 0 && existing.currentIndex < QUESTIONS.length){
+    resumeHint.style.display = "block";
+  }
+
+  document.getElementById("btn-start").addEventListener("click", function(){
+    clearState();
+    saveState();
+    showScreen("screen-test");
+    renderQuestion();
+  });
+
+  document.getElementById("btn-resume").addEventListener("click", function(){
+    state = existing;
+    showScreen("screen-test");
+    renderQuestion();
+  });
+
+  document.getElementById("btn-discard").addEventListener("click", function(){
+    clearState();
+    resumeHint.style.display = "none";
+  });
+
+  // ---------- Test flow ----------
+  var AUTO_ADVANCE_DELAY = 380;
+  var advanceTimer = null;
+
+  function renderQuestion(){
+    var idx = state.currentIndex;
+    var q = QUESTIONS[idx];
+
+    document.getElementById("q-number").textContent = "Frage " + q.n;
+    document.getElementById("q-text").textContent = q.text;
+
+    var pct = Math.round(((idx) / QUESTIONS.length) * 100);
+    document.getElementById("progress-fill").style.width = pct + "%";
+    document.getElementById("progress-text").textContent = "Frage " + (idx+1) + "/" + QUESTIONS.length;
+    document.getElementById("progress-pct").textContent = pct + "%";
+
+    var btnJa = document.getElementById("btn-ja");
+    var btnNein = document.getElementById("btn-nein");
+    btnJa.classList.remove("selected-ja");
+    btnNein.classList.remove("selected-nein");
+
+    var existingAnswer = state.answers[idx];
+    if(existingAnswer === "ja"){ btnJa.classList.add("selected-ja"); }
+    if(existingAnswer === "nein"){ btnNein.classList.add("selected-nein"); }
+
+    document.getElementById("btn-back").disabled = (idx === 0);
+  }
+
+  function selectAnswer(val){
+    var idx = state.currentIndex;
+    state.answers[idx] = val;
+    saveState();
+
+    var btnJa = document.getElementById("btn-ja");
+    var btnNein = document.getElementById("btn-nein");
+    btnJa.classList.remove("selected-ja");
+    btnNein.classList.remove("selected-nein");
+    if(val === "ja"){ btnJa.classList.add("selected-ja"); }
+    else{ btnNein.classList.add("selected-nein"); }
+
+    if(advanceTimer){ clearTimeout(advanceTimer); }
+    advanceTimer = setTimeout(function(){
+      if(state.currentIndex < QUESTIONS.length - 1){
+        state.currentIndex++;
+        saveState();
+        renderQuestion();
+      } else {
+        finishTest();
+      }
+    }, AUTO_ADVANCE_DELAY);
+  }
+
+  document.getElementById("btn-ja").addEventListener("click", function(){ selectAnswer("ja"); });
+  document.getElementById("btn-nein").addEventListener("click", function(){ selectAnswer("nein"); });
+
+  document.getElementById("btn-back").addEventListener("click", function(){
+    if(state.currentIndex > 0){
+      state.currentIndex--;
+      saveState();
+      renderQuestion();
+    }
+  });
+
+  document.getElementById("btn-restart-inline").addEventListener("click", function(){
+    if(confirm("Test wirklich neu starten? Deine bisherigen Antworten gehen verloren.")){
+      clearState();
+      saveState();
+      showScreen("screen-test");
+      renderQuestion();
+    }
+  });
+
+  document.getElementById("btn-retake").addEventListener("click", function(){
+    clearState();
+    saveState();
+    showScreen("screen-test");
+    renderQuestion();
+  });
+
+  // ---------- Scoring ----------
+  function computeScores(){
+    var counts = { A:0, B:0, C:0, D:0 };
+    for(var i=0;i<QUESTIONS.length;i++){
+      if(state.answers[i] === "ja"){
+        counts[QUESTIONS[i].type]++;
+      }
+    }
+    var pct = {};
+    STYLE_ORDER.forEach(function(key){ pct[key] = counts[key] * 20; });
+    return { counts: counts, pct: pct };
+  }
+
+  function finishTest(){
+    var results = computeScores();
+    renderBars(results.pct);
+    renderRadar(results.pct);
+    renderExplanations(results.pct);
+    showScreen("screen-result");
+    setActiveTab("bars");
+  }
+
+  // ---------- Bars ----------
+  function renderBars(pct){
+    var container = document.getElementById("bars-container");
+    container.innerHTML = "";
+    STYLE_ORDER.forEach(function(key){
+      var row = document.createElement("div");
+      row.className = "bar-row";
+
+      var label = document.createElement("div");
+      label.className = "label";
+      label.innerHTML = STYLES[key].name + "<small>Typ " + key + "</small>";
+
+      var track = document.createElement("div");
+      track.className = "bar-track";
+
+      var grid = document.createElement("div");
+      grid.className = "bar-grid";
+      for(var g=0; g<10; g++){
+        var tick = document.createElement("i");
+        grid.appendChild(tick);
+      }
+
+      var fill = document.createElement("div");
+      fill.className = "bar-fill";
+      fill.style.background = STYLES[key].color;
+      fill.style.width = "0%";
+
+      var span = document.createElement("span");
+      span.textContent = pct[key] + "%";
+      fill.appendChild(span);
+
+      track.appendChild(grid);
+      track.appendChild(fill);
+      row.appendChild(label);
+      row.appendChild(track);
+      container.appendChild(row);
+
+      setTimeout((function(fillEl, value){
+        return function(){ fillEl.style.width = value + "%"; };
+      })(fill, pct[key]), 60);
+    });
+  }
+
+  // ---------- Radar ----------
+  function renderRadar(pct){
+    var svg = document.getElementById("radar-svg");
+    var size = 320, center = size/2, maxR = 110;
+    var axes = STYLE_ORDER;
+    var angleStep = (Math.PI * 2) / axes.length;
+
+    var parts = [];
+
+    function pointFor(index, value){
+      var angle = -Math.PI/2 + angleStep * index;
+      var r = (value/100) * maxR;
+      return [ center + r*Math.cos(angle), center + r*Math.sin(angle) ];
+    }
+
+    // grid rings
+    [20,40,60,80,100].forEach(function(ring){
+      var pts = axes.map(function(_, i){
+        var p = pointFor(i, ring);
+        return p[0] + "," + p[1];
+      }).join(" ");
+      parts.push('<polygon points="'+pts+'" fill="none" stroke="#e5dcc9" stroke-width="1"/>');
+    });
+
+    // axis lines + labels
+    axes.forEach(function(key, i){
+      var end = pointFor(i, 100);
+      parts.push('<line x1="'+center+'" y1="'+center+'" x2="'+end[0]+'" y2="'+end[1]+'" stroke="#e5dcc9" stroke-width="1"/>');
+      var labelPt = pointFor(i, 122);
+      var anchor = "middle";
+      if(labelPt[0] < center - 5) anchor = "end";
+      else if(labelPt[0] > center + 5) anchor = "start";
+      parts.push('<text x="'+labelPt[0]+'" y="'+labelPt[1]+'" text-anchor="'+anchor+'" font-size="11" font-weight="700" fill="#2d3436">'+key+'</text>');
+    });
+
+    // data polygon
+    var dataPts = axes.map(function(key, i){
+      var p = pointFor(i, pct[key]);
+      return p[0] + "," + p[1];
+    }).join(" ");
+    parts.push('<polygon points="'+dataPts+'" fill="rgba(200,133,58,0.28)" stroke="#c8853a" stroke-width="2.5"/>');
+
+    axes.forEach(function(key, i){
+      var p = pointFor(i, pct[key]);
+      parts.push('<circle cx="'+p[0]+'" cy="'+p[1]+'" r="4.5" fill="#c8853a" stroke="#fff" stroke-width="1.5"/>');
+    });
+
+    svg.innerHTML = parts.join("");
+  }
+
+  // ---------- Explanations ----------
+  function renderExplanations(pct){
+    var container = document.getElementById("explanations-container");
+    container.innerHTML = "";
+    var maxVal = Math.max.apply(null, STYLE_ORDER.map(function(k){ return pct[k]; }));
+
+    var sorted = STYLE_ORDER.slice().sort(function(a,b){ return pct[b] - pct[a]; });
+
+    sorted.forEach(function(key){
+      var item = document.createElement("div");
+      item.className = "explanation-item" + (pct[key] === maxVal && maxVal > 0 ? " top" : "");
+      item.style.borderLeftColor = STYLES[key].color;
+
+      var h3 = document.createElement("h3");
+      h3.innerHTML = '<span class="dot" style="background:'+STYLES[key].color+'"></span>' + STYLES[key].name + '<span class="pct">' + pct[key] + '%</span>';
+
+      var p = document.createElement("p");
+      p.textContent = STYLES[key].desc;
+
+      item.appendChild(h3);
+      item.appendChild(p);
+      container.appendChild(item);
+    });
+  }
+
+  // ---------- Tabs ----------
+  function setActiveTab(view){
+    document.querySelectorAll(".tab-btn").forEach(function(btn){
+      btn.classList.toggle("active", btn.getAttribute("data-view") === view);
+    });
+    document.getElementById("view-bars").classList.toggle("active", view === "bars");
+    document.getElementById("view-radar").classList.toggle("active", view === "radar");
+  }
+
+  document.querySelectorAll(".tab-btn").forEach(function(btn){
+    btn.addEventListener("click", function(){ setActiveTab(btn.getAttribute("data-view")); });
+  });
+
+})();
+</script>
+</body>
+</html>
